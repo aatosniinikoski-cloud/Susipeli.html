@@ -27,6 +27,28 @@
       margin-bottom: 10px;
     }
 
+    .settings {
+      background: #1f2937;
+      padding: 18px;
+      border-radius: 12px;
+      margin: 20px 0;
+    }
+
+    label {
+      display: block;
+      margin: 12px 0 6px;
+      font-weight: bold;
+    }
+
+    input {
+      width: 120px;
+      padding: 10px;
+      font-size: 18px;
+      border-radius: 8px;
+      border: none;
+      text-align: center;
+    }
+
     #role {
       font-size: 36px;
       font-weight: bold;
@@ -48,6 +70,15 @@
     button:disabled {
       opacity: 0.5;
       cursor: not-allowed;
+    }
+
+    #startBtn {
+      background: #a855f7;
+      color: white;
+    }
+
+    #startBtn:hover {
+      background: #9333ea;
     }
 
     #drawBtn {
@@ -73,7 +104,7 @@
       color: white;
     }
 
-    #resetBtn:hover {
+    #resetBtn:hover:not(:disabled) {
       background: #dc2626;
     }
 
@@ -81,49 +112,146 @@
       margin-top: 20px;
       color: #d1d5db;
     }
+
+    #info {
+      color: #93c5fd;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+
+    #error {
+      color: #f87171;
+      margin-top: 10px;
+      font-weight: bold;
+    }
   </style>
 </head>
 <body>
 
   <div class="container">
     <h1>Susi-rooligeneraattori</h1>
-    <p>Paina nappia arpoaksesi roolin. Katso rooli ja paina sitten piilota.</p>
+    <p>Valitse asetukset, aloita peli ja arvo roolit yksi kerrallaan.</p>
+
+    <div class="settings">
+      <label for="playerCount">Pelaajia yhteensä</label>
+      <input id="playerCount" type="number" min="1" value="11">
+
+      <label for="wolfCount">Susia</label>
+      <input id="wolfCount" type="number" min="0" value="2">
+
+      <label for="girlCount">Pikkutyttöjä</label>
+      <input id="girlCount" type="number" min="0" value="2">
+
+      <div id="info">Kyläläisiä tulee: 7</div>
+      <div id="error"></div>
+
+      <button id="startBtn" onclick="startGame()">Aloita peli asetuksilla</button>
+    </div>
 
     <div id="role">?</div>
 
-    <button id="drawBtn" onclick="drawRole()">Arvo rooli</button>
+    <button id="drawBtn" onclick="drawRole()" disabled>Arvo rooli</button>
     <button id="hideBtn" onclick="hideRole()" disabled>Piilota rooli</button>
-    <button id="resetBtn" onclick="resetGame()">Nollaa peli</button>
+    <button id="resetBtn" onclick="resetGame()" disabled>Nollaa peli</button>
 
-    <p id="remaining">Roolit jäljellä: 11</p>
+    <p id="remaining">Valitse asetukset ja paina Aloita peli.</p>
   </div>
 
   <script>
     let roles = [];
+    let gameStarted = false;
 
-    function resetGame() {
-      roles = [
-        "Pikkutyttö",
-        "Pikkutyttö",
-        "Susi",
-        "Susi",
-        "Kyläläinen",
-        "Kyläläinen",
-        "Kyläläinen",
-        "Kyläläinen",
-        "Kyläläinen",
-        "Kyläläinen",
-        "Kyläläinen"
-      ];
+    function getSettings() {
+      const players = Number(document.getElementById("playerCount").value);
+      const wolves = Number(document.getElementById("wolfCount").value);
+      const girls = Number(document.getElementById("girlCount").value);
+
+      const error = document.getElementById("error");
+      error.textContent = "";
+
+      if (!Number.isInteger(players) || !Number.isInteger(wolves) || !Number.isInteger(girls)) {
+        error.textContent = "Anna kokonaisluvut.";
+        return null;
+      }
+
+      if (players < 1) {
+        error.textContent = "Pelaajia pitää olla vähintään 1.";
+        return null;
+      }
+
+      if (wolves < 0 || girls < 0) {
+        error.textContent = "Susia tai pikkutyttöjä ei voi olla miinusmäärää.";
+        return null;
+      }
+
+      if (wolves + girls > players) {
+        error.textContent = "Susia ja pikkutyttöjä on enemmän kuin pelaajia.";
+        return null;
+      }
+
+      const villagers = players - wolves - girls;
+
+      return {
+        players: players,
+        wolves: wolves,
+        girls: girls,
+        villagers: villagers
+      };
+    }
+
+    function updatePreview() {
+      const settings = getSettings();
+
+      if (settings === null) {
+        document.getElementById("info").textContent = "";
+        return;
+      }
+
+      document.getElementById("info").textContent =
+        "Kyläläisiä tulee: " + settings.villagers;
+    }
+
+    function startGame() {
+      const settings = getSettings();
+
+      if (settings === null) {
+        return;
+      }
+
+      roles = [];
+
+      for (let i = 0; i < settings.wolves; i++) {
+        roles.push("Susi");
+      }
+
+      for (let i = 0; i < settings.girls; i++) {
+        roles.push("Pikkutyttö");
+      }
+
+      for (let i = 0; i < settings.villagers; i++) {
+        roles.push("Kyläläinen");
+      }
+
+      gameStarted = true;
 
       document.getElementById("role").textContent = "?";
       document.getElementById("remaining").textContent = "Roolit jäljellä: " + roles.length;
 
       document.getElementById("drawBtn").disabled = false;
       document.getElementById("hideBtn").disabled = true;
+      document.getElementById("resetBtn").disabled = false;
+    }
+
+    function resetGame() {
+      startGame();
     }
 
     function drawRole() {
+      if (!gameStarted) {
+        document.getElementById("role").textContent = "Aloita peli ensin!";
+        return;
+      }
+
       if (roles.length === 0) {
         document.getElementById("role").textContent = "Kaikki roolit on jo arvottu!";
         document.getElementById("drawBtn").disabled = true;
@@ -157,7 +285,11 @@
       }
     }
 
-    resetGame();
+    document.getElementById("playerCount").addEventListener("input", updatePreview);
+    document.getElementById("wolfCount").addEventListener("input", updatePreview);
+    document.getElementById("girlCount").addEventListener("input", updatePreview);
+
+    updatePreview();
   </script>
 
 </body>
