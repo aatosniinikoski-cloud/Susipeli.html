@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Susi-rooligeneraattori</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #1f2937;
+      color: white;
+      text-align: center;
+      padding: 40px;
+    }
+
+    .container {
+      max-width: 500px;
+      margin: auto;
+      background: #111827;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    }
+
+    h1 {
+      margin-bottom: 10px;
+    }
+
+    #role {
+      font-size: 36px;
+      font-weight: bold;
+      margin: 30px 0;
+      min-height: 50px;
+      color: #facc15;
+    }
+
+    button {
+      font-size: 18px;
+      padding: 14px 24px;
+      margin: 10px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    #drawBtn {
+      background: #22c55e;
+      color: white;
+    }
+
+    #drawBtn:hover {
+      background: #16a34a;
+    }
+
+    #resetBtn {
+      background: #ef4444;
+      color: white;
+    }
+
+    #resetBtn:hover {
+      background: #dc2626;
+    }
+
+    #remaining {
+      margin-top: 20px;
+      color: #d1d5db;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>Susi-rooligeneraattori</h1>
+    <p>Paina nappia arpoaksesi roolin.</p>
+
+    <div id="role">?</div>
+
+    <button id="drawBtn" onclick="drawRole()">Arvo rooli</button>
+    <button id="resetBtn" onclick="resetGame()">Nollaa peli</button>
+
+    <p id="remaining">Roolit jäljellä: 12</p>
+  </div>
+
+  <script>
+    let roles = [];
+
+    function resetGame() {
+      roles = [
+        "Pikkutyttö",
+        "Pikkutyttö",
+        "Susi",
+        "Susi",
+        "Kyläläinen",
+        "Kyläläinen",
+        "Kyläläinen",
+        "Kyläläinen",
+        "Kyläläinen",
+        "Kyläläinen",
+        "Kyläläinen",
+        "Kyläläinen"
+      ];
+
+      document.getElementById("role").textContent = "?";
+      document.getElementById("remaining").textContent = "Roolit jäljellä: " + roles.length;
+      document.getElementById("drawBtn").disabled = false;
+    }
+
+    function drawRole() {
+      if (roles.length === 0) {
+        document.getElementById("role").textContent = "Kaikki roolit on jo arvottu!";
+        document.getElementById("drawBtn").disabled = true;
+        return;
+      }
+
+      const randomIndex = Math.floor(Math.random() * roles.length);
+      const selectedRole = roles[randomIndex];
+
+      document.getElementById("role").textContent = selectedRole;
+
+      roles.splice(randomIndex, 1);
+
+      document.getElementById("remaining").textContent = "Roolit jäljellä: " + roles.length;
+
+      if (roles.length === 0) {
+        document.getElementById("drawBtn").disabled = true;
+      }
+    }
+
+    resetGame();
+  </script>
+
+</body>
+</html>
