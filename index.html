@@ -95,7 +95,7 @@
     <button id="hideBtn" onclick="hideRole()" disabled>Piilota rooli</button>
     <button id="resetBtn" onclick="resetGame()">Nollaa peli</button>
 
-    <p id="remaining">Roolit jäljellä: 12</p>
+    <p id="remaining">Roolit jäljellä: 11</p>
   </div>
 
   <script>
@@ -107,7 +107,6 @@
         "Pikkutyttö",
         "Susi",
         "Susi",
-        "Kyläläinen",
         "Kyläläinen",
         "Kyläläinen",
         "Kyläläinen",
@@ -141,7 +140,6 @@
 
       document.getElementById("remaining").textContent = "Roolit jäljellä: " + roles.length;
 
-      // Estetään seuraava arpaus ennen kuin nykyinen rooli on piilotettu
       document.getElementById("drawBtn").disabled = true;
       document.getElementById("hideBtn").disabled = false;
     }
