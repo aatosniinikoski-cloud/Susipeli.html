@@ -45,13 +45,27 @@
       font-weight: bold;
     }
 
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
     #drawBtn {
       background: #22c55e;
       color: white;
     }
 
-    #drawBtn:hover {
+    #drawBtn:hover:not(:disabled) {
       background: #16a34a;
+    }
+
+    #hideBtn {
+      background: #3b82f6;
+      color: white;
+    }
+
+    #hideBtn:hover:not(:disabled) {
+      background: #2563eb;
     }
 
     #resetBtn {
@@ -73,11 +87,12 @@
 
   <div class="container">
     <h1>Susi-rooligeneraattori</h1>
-    <p>Paina nappia arpoaksesi roolin.</p>
+    <p>Paina nappia arpoaksesi roolin. Katso rooli ja paina sitten piilota.</p>
 
     <div id="role">?</div>
 
     <button id="drawBtn" onclick="drawRole()">Arvo rooli</button>
+    <button id="hideBtn" onclick="hideRole()" disabled>Piilota rooli</button>
     <button id="resetBtn" onclick="resetGame()">Nollaa peli</button>
 
     <p id="remaining">Roolit jäljellä: 12</p>
@@ -104,13 +119,16 @@
 
       document.getElementById("role").textContent = "?";
       document.getElementById("remaining").textContent = "Roolit jäljellä: " + roles.length;
+
       document.getElementById("drawBtn").disabled = false;
+      document.getElementById("hideBtn").disabled = true;
     }
 
     function drawRole() {
       if (roles.length === 0) {
         document.getElementById("role").textContent = "Kaikki roolit on jo arvottu!";
         document.getElementById("drawBtn").disabled = true;
+        document.getElementById("hideBtn").disabled = true;
         return;
       }
 
@@ -123,7 +141,20 @@
 
       document.getElementById("remaining").textContent = "Roolit jäljellä: " + roles.length;
 
-      if (roles.length === 0) {
+      // Estetään seuraava arpaus ennen kuin nykyinen rooli on piilotettu
+      document.getElementById("drawBtn").disabled = true;
+      document.getElementById("hideBtn").disabled = false;
+    }
+
+    function hideRole() {
+      document.getElementById("role").textContent = "Piilotettu";
+
+      document.getElementById("hideBtn").disabled = true;
+
+      if (roles.length > 0) {
+        document.getElementById("drawBtn").disabled = false;
+      } else {
+        document.getElementById("role").textContent = "Kaikki roolit on arvottu!";
         document.getElementById("drawBtn").disabled = true;
       }
     }
